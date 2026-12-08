@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const D = window.BB_DATA;
-  const SKEY = 'bb-state-v1', NKEY = 'bb-notes-v1', PKEY = 'bb-prefs-v1';
+  const SKEY = 'bb-state-v1', PKEY = 'bb-prefs-v1';
 
   /* ================= State ================= */
   function seedState() {
@@ -13,14 +13,12 @@
   }
   function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v || fallback(); } catch (e) { return fallback(); } }
   let S = load(SKEY, seedState);
-  let notesOverride = load(NKEY, () => ({}));
   let prefs = load(PKEY, () => ({ fab: true, panelEdit: false }));
   const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
-  const saveNotes = () => { try { localStorage.setItem(NKEY, JSON.stringify(notesOverride)); } catch (e) {} };
   const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} };
 
   // Session-only UI state
-  const ui = { typed: {}, edits: {}, channel: {}, editing: false, builder: null, clientQuery: '', tripsOpen: {}, quiz: {}, feedFilter: 'All', notesEdit: false, stack: [] };
+  const ui = { typed: {}, edits: {}, channel: {}, editing: false, builder: null, clientQuery: '', tripsOpen: {}, quiz: {}, feedFilter: 'All', stack: [] };
 
   /* ================= Helpers ================= */
   const $ = s => document.querySelector(s);
@@ -467,7 +465,7 @@
       <div class="card"><div style="font-weight:600">Live AI drafting</div><div class="muted" style="font-size:13.5px;margin-top:4px;line-height:1.45">Off in this demo. Drafts are pre-written in each advisor's voice so the demo never depends on a connection.</div></div>
       <button class="btn ghost" style="margin-top:18px" data-act="replay">Replay signup and setup</button>
       <button class="btn ghost" style="margin-top:10px;color:var(--rose)" data-act="reset">Reset demo</button>
-      <div class="muted" style="font-size:12.5px;text-align:center;margin-top:10px">Restores every screen to its starting state. Screen notes are kept.</div>
+      <div class="muted" style="font-size:12.5px;text-align:center;margin-top:10px">Restores every screen to its starting state.</div>
     </div></div>`;
   };
 
@@ -791,57 +789,23 @@
     closeSheet(); toast('Demo reset'); go('#/welcome');
   }
 
-  /* ================= Screen notes ================= */
-  function noteFor(key) { return Object.assign({}, (window.BB_NOTES || {})[key] || { title: '', why: '', points: [] }, notesOverride[key] || {}); }
-  function notesBody(key, editing) {
+  /* ================= Screen notes (read only; edit explanations.js) ================= */
+  function noteFor(key) { return (window.BB_NOTES || {})[key] || { title: '', why: '', points: [] }; }
+  function notesBody(key) {
     const n = noteFor(key);
-    if (editing) return `<label>Title</label><input id="n-title" value="${esc(n.title)}">
-      <label>What and why</label><textarea id="n-why" rows="6">${esc(n.why)}</textarea>
-      <label>What to point out (one per line)</label><textarea id="n-points" rows="5">${esc((n.points || []).join('\n'))}</textarea>
-      <div class="tools"><button class="dark" data-nact="save">Save</button><button data-nact="cancel">Cancel</button>${notesOverride[key] ? '<button data-nact="revert">Restore original</button>' : ''}</div>`;
     return `<h2>${esc(n.title)}</h2><p class="why">${esc(n.why)}</p>
-      ${n.points && n.points.length ? `<div class="label">What to point out</div><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-      <div class="tools"><button class="dark" data-nact="edit">Edit notes</button><button data-nact="export">Export notes</button></div>`;
+      ${n.points && n.points.length ? `<div class="label">What to point out</div><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}`;
   }
   function renderNotes(key) {
     ui.noteKey = key;
-    const panel = $('#notes');
-    const a = adv();
-    panel.innerHTML = `<div class="label">Screen notes${notesOverride[key] ? ' · edited' : ''}</div>${notesBody(key, ui.notesEdit)}
-      <div class="presenter"><div class="label">Presenter controls</div>
-        <div class="seg2">${Object.values(D.advisors).map(x => `<button class="${x.id === a.id ? 'on' : ''}" data-nact="advisor" data-id="${x.id}">${x.first} · ${x.voice.channel}</button>`).join('')}</div>
-        <div class="tools" style="margin-top:10px"><button data-nact="signup">Show signup</button><button data-nact="share">Copy demo link</button><button data-nact="reset">Reset demo</button></div>
-        <div class="small">Edits to notes are saved in this browser. Use Export notes and paste the result into explanations.js to make them permanent for everyone.</div></div>`;
-    const fab = $('#notes-fab'); fab.classList.toggle('off', !prefs.fab);
+    $('#notes').innerHTML = `<div class="label">Screen notes</div>${notesBody(key)}`;
+    $('#notes-fab').classList.toggle('off', !prefs.fab);
   }
-  function notesAction(act, el, inSheet) {
-    const key = ui.noteKey;
-    const rerender = () => { renderNotes(key); if (inSheet) openNotesSheet(); };
-    if (act === 'edit') { ui.notesEdit = true; rerender(); }
-    else if (act === 'cancel') { ui.notesEdit = false; rerender(); }
-    else if (act === 'save') {
-      const root = inSheet ? $('#sheet-root') : $('#notes');
-      notesOverride[key] = { title: root.querySelector('#n-title').value.trim(), why: root.querySelector('#n-why').value.trim(), points: root.querySelector('#n-points').value.split('\n').map(s => s.trim()).filter(Boolean) };
-      saveNotes(); ui.notesEdit = false; rerender(); toast('Notes saved');
-    } else if (act === 'revert') { delete notesOverride[key]; saveNotes(); ui.notesEdit = false; rerender(); toast('Original notes restored'); }
-    else if (act === 'export') {
-      const all = {}; Object.keys(Object.assign({}, window.BB_NOTES, notesOverride)).forEach(k => { all[k] = noteFor(k); });
-      const out = 'window.BB_NOTES = ' + JSON.stringify(all, null, 2) + ';\n';
-      copy(out);
-      openSheet(`<div class="serif-h" style="font-size:24px;margin-top:0">Export notes</div><div class="muted" style="font-size:14px;line-height:1.45">Copied. Paste this over the contents of explanations.js in the repo so everyone sees your notes.</div>
-        <textarea readonly style="width:100%;height:260px;margin-top:12px;font-family:ui-monospace,monospace;font-size:11.5px;border-radius:12px;border:1.5px solid #E3DDD3;padding:10px">${esc(out)}</textarea>`);
-    } else if (act === 'advisor') setAdvisor(el.dataset.id);
-    else if (act === 'share') { copy(location.origin + location.pathname); toast('Demo link copied'); }
-    else if (act === 'reset') resetDemo();
-    else if (act === 'signup') go('#/welcome');
-  }
-  function openNotesSheet() { openSheet(`<div class="notes-sheet"><div class="label">Screen notes</div>${notesBody(ui.noteKey, ui.notesEdit).replace('class="why"', '')}</div>`); }
+  function openNotesSheet() { openSheet(`<div class="notes-sheet"><div class="label">Screen notes</div>${notesBody(ui.noteKey).replace('class="why"', '')}</div>`); }
 
   /* ================= Events ================= */
   document.addEventListener('click', e => {
-    const n = e.target.closest('[data-nact]');
-    if (n) { e.preventDefault(); return notesAction(n.dataset.nact, n, !!n.closest('#sheet-root')); }
-    if (e.target.closest('#notes-fab')) { ui.notesEdit = false; return openNotesSheet(); }
+    if (e.target.closest('#notes-fab')) return openNotesSheet();
     const a = e.target.closest('[data-act]');
     const nav = e.target.closest('[data-nav]');
     const bk = e.target.closest('[data-back]');
@@ -855,7 +819,7 @@
     if (pick === bk) return back(bk.dataset.back);
   });
   window.addEventListener('hashchange', () => { closeSheet(); render(); });
-  window.addEventListener('storage', e => { if (e.key === SKEY) { S = load(SKEY, seedState); render(true); } if (e.key === NKEY) { notesOverride = load(NKEY, () => ({})); render(true); } });
+  window.addEventListener('storage', e => { if (e.key === SKEY) { S = load(SKEY, seedState); render(true); } });
 
   if (!S.onboarded && (!location.hash || location.hash === '#/' || location.hash === '#/today')) location.replace('#/welcome');
   render();

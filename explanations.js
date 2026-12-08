@@ -1,6 +1,5 @@
 /* Screen notes: the "what and why" for each screen.
-   Edit these in the app (Edit notes), then use "Export notes" and paste the result here
-   so everyone who opens the link sees your version. */
+   Edit the text here and push. Everyone who opens the link sees the update. */
 
 window.BB_NOTES = {
   welcome: {
@@ -140,7 +139,7 @@ window.BB_NOTES = {
     why: 'Used to run the demo. Switch the signed in advisor to show how the same client moment is written in a different voice, and reset everything back to the starting point.',
     points: [
       'Switching advisors takes one tap.',
-      'Reset demo restores all data but keeps your screen notes.'
+      'Reset demo restores every screen to its starting state.'
     ]
   }
 };
