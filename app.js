@@ -422,8 +422,11 @@
     const kind = { Company: 'dark', 'Partner offer': '', Win: 'green' };
     return `<div class="page">${brandHeader()}<div class="pad" style="padding-top:0"><h1 class="serif">Feed</h1>
       <div class="chips" style="margin-top:12px">${Object.keys(map).map(k => `<button class="chip ${k === f ? 'active' : ''}" data-act="feed-filter" data-f="${k}">${k}</button>`).join('')}</div>
-      <div class="stack" style="margin-top:14px">${posts.map(p => `<div class="card post"><div class="head"><div class="initial">${p.initial}</div><div><div class="who">${esc(p.author)}</div><div class="when">${esc(p.when)}</div></div><span class="pill ${kind[p.type]}">${p.type}</span></div>
-        ${p.image ? `<div class="img" style="background:${p.image}"></div>` : ''}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+      <div class="stack" style="margin-top:14px">${posts.map(p => `<div class="card post"><div class="head"><div class="initial">${p.initial}</div><div><div class="who">${esc(p.author)}</div><div class="when">${esc(p.when)}</div></div><span class="pill ${kind[p.type]}">${p.label || p.type}</span></div>
+        ${p.image ? `<div class="img" style="background:${p.image}"></div>` : ''}
+        ${p.podcast ? `<div class="pod"><div class="pod-cover"><span class="pod-mark">&#8964;</span><div class="pod-show">${esc(p.podcast.show)}</div><div class="pod-hosts">${esc(p.podcast.hosts)}</div></div>
+          <div class="pod-player"><button class="pod-play ${ui.playing ? 'on' : ''}" data-act="pod-play" aria-label="Play">${ui.playing ? '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>'}</button>
+          <div style="flex:1"><div class="bar"><i style="width:${ui.playing ? 8 : 0}%"></i></div><div class="between muted" style="font-size:12px;margin-top:5px"><span>${ui.playing ? '3:52' : '0:00'}</span><span>${esc(p.podcast.len)}</span></div></div></div></div>` : ''}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
         ${p.match ? `<a class="link" href="#/clients?match=${p.match}">See matched clients ›</a>` : ''}
         ${p.buttons ? `<div class="btn-row" style="margin-top:14px">${p.buttons.map((b, i) => `<button class="btn sm ${i === 0 ? 'primary' : 'ghost'}" data-act="toast" data-msg="${i === 0 && b === 'Register' ? 'You are registered for Immersion 2027' : 'Opened: ' + b}">${b}</button>`).join('')}</div>` : ''}
       </div>`).join('')}</div></div></div>`;
@@ -757,6 +760,7 @@
       };
       inp.addEventListener('input', draw); draw();
     },
+    'pod-play': () => { ui.playing = !ui.playing; if (ui.playing) toast('Playing Beyond (demo preview)'); render(true); },
     'np-pick': el => { closeSheet(); ui.builder = { clientId: el.dataset.id, cat: 'Hotels', sel: [] }; go('#/builder/' + el.dataset.id); }
   };
   function captureEdit() { const b = $('#bubble'); if (b && ui.editing) ui.edits[b.dataset.ck] = b.innerText; }
