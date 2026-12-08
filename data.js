@@ -15,6 +15,13 @@ window.BB_DATA = (function () {
         learnedFrom: '1,240', channel: 'iMessage',
         summary: 'Warm, short, first names. Texts more than she emails.'
       },
+      onboarding: {
+        google: 'julia.ross.travel@gmail.com', microsoft: 'julia.ross@outlook.com',
+        messages: 1240, clients: 214, keyDates: 38, lapsed: 9, words: 38,
+        habit: 'Texts 3x more than she emails', greeting: 'Hi {first}!', signoff: 'x, Julia',
+        phrases: ['"that\'s a big one"', '"Want me to send it over?"', '"love it"'],
+        subjects: ['Re: Kyoto in March?', 'Amalfi, the boat day photos', 'Your Bora Bora options', 'Spring break ideas for the kids', 'Thank you, Sofia!', 'Aspen dates']
+      },
       perf: {
         range: 'January 1 to November 24, 2026',
         sales: '$1.84M', salesYoY: '+22% vs 2025', commission: '$176K', commissionYoY: '+18% vs 2025',
@@ -30,6 +37,13 @@ window.BB_DATA = (function () {
         pills: ['Polished', 'Detailed', 'Full sentences', 'Signs "Warm regards, Marco"'],
         learnedFrom: '2,085', channel: 'Email',
         summary: 'Polished, more detail, full sentences. Emails more than he texts.'
+      },
+      onboarding: {
+        google: 'marco.bellini.travel@gmail.com', microsoft: 'marco.bellini@outlook.com',
+        messages: 2085, clients: 186, keyDates: 31, lapsed: 6, words: 112,
+        habit: 'Emails 4x more than he texts', greeting: 'Dear {first},', signoff: 'Warm regards, Marco',
+        phrases: ['"I would be glad to prepare"', '"through our partnership"', '"I hope this finds you well"'],
+        subjects: ['Re: Proposal for Aspen, February', 'Following up on Bora Bora', 'Your Puglia itinerary', 'Confirmation: Singita Sasakwa', 'A thought for your anniversary', 'Thank you for traveling with us']
       },
       perf: {
         range: 'January 1 to November 24, 2026',

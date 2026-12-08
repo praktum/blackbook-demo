@@ -3,6 +3,40 @@
    so everyone who opens the link sees your version. */
 
 window.BB_NOTES = {
+  welcome: {
+    title: 'Sign up: one tap with the email they already use',
+    why: 'Advisors sign up with the Gmail or Outlook account they already run their business from. No forms, no importing spreadsheets. That one connection is what lets Blackbook learn their voice and build their client book.',
+    points: [
+      'Two buttons, Google or Microsoft. That covers almost every advisor.',
+      'No password to create, nothing to set up by hand.'
+    ]
+  },
+  connect: {
+    title: 'Connect: clear permissions, advisor in control',
+    why: 'Before anything is read, the advisor sees exactly what Blackbook will use and why, and what it will never do. Extra signals like Instagram and call notes are optional and can be turned on later.',
+    points: [
+      'Read only. Blackbook never sends anything without the advisor tapping Send.',
+      'Each permission says what it is for: voice, client book, key dates.',
+      'Optional sources make the moments smarter, but are not required to start.'
+    ]
+  },
+  setup: {
+    title: 'Setup: the app learns the advisor',
+    why: 'While the account is set up, Blackbook shows its work: reading sent messages, learning how the advisor writes, building the client book, finding today\'s moments, and preparing training and partner offers. This is the moment the advisor understands this is their app, not a generic tool.',
+    points: [
+      'Voice: greeting, sign off, length, favorite phrases, text vs email habits.',
+      'Client book: clients, key dates, and lapsed clients found automatically.',
+      'By the end, drafts are already written and the first Today list is ready.'
+    ]
+  },
+  ready: {
+    title: 'Ready: day one value',
+    why: 'Minutes after signing up, the advisor has a voice profile, a client book, and a ranked list of people to contact today with drafts already written. The first useful action is one tap away.',
+    points: [
+      'The voice profile can be reviewed and adjusted at any time.',
+      'Open Today goes straight to the first ranked moments.'
+    ]
+  },
   today: {
     title: 'Today: ranked client moments',
     why: 'This is the home screen and the heart of the app. Instead of an advisor digging through their CRM, email, and Instagram to figure out who to call, Blackbook reads every signal and hands them a short, ranked list each morning: who to contact, why now, and what to suggest.',

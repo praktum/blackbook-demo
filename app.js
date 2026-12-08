@@ -9,7 +9,7 @@
     D.proposals.forEach(p => { proposals[p.id] = JSON.parse(JSON.stringify(p)); });
     const lessons = {};
     D.modules.forEach(m => { lessons[m.id] = m.progress; });
-    return { advisor: 'julia', sent: { julia: {}, marco: {} }, proposals, lessons, variant: {} };
+    return { onboarded: false, advisor: 'julia', sent: { julia: {}, marco: {} }, proposals, lessons, variant: {} };
   }
   function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v || fallback(); } catch (e) { return fallback(); } }
   let S = load(SKEY, seedState);
@@ -439,9 +439,125 @@
       <div class="label section-title">Demo</div>
       <div class="card"><div class="between"><div><div style="font-weight:600">Screen notes button</div><div class="muted" style="font-size:13px">Show the "i" button on phones</div></div><button class="switch ${prefs.fab ? 'on' : ''}" data-act="fab" aria-label="Toggle notes button"></button></div></div>
       <div class="card"><div style="font-weight:600">Live AI drafting</div><div class="muted" style="font-size:13.5px;margin-top:4px;line-height:1.45">Off in this demo. Drafts are pre-written in each advisor's voice so the demo never depends on a connection.</div></div>
-      <button class="btn ghost" style="margin-top:18px;color:var(--rose)" data-act="reset">Reset demo</button>
+      <button class="btn ghost" style="margin-top:18px" data-act="replay">Replay signup and setup</button>
+      <button class="btn ghost" style="margin-top:10px;color:var(--rose)" data-act="reset">Reset demo</button>
       <div class="muted" style="font-size:12.5px;text-align:center;margin-top:10px">Restores every screen to its starting state. Screen notes are kept.</div>
     </div></div>`;
+  };
+
+  /* ================= Onboarding ================= */
+  const MAIL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
+  const PROVIDERS = { google: { label: 'Google', mono: 'G', service: 'Gmail', color: '#3B6FD8' }, microsoft: { label: 'Microsoft', mono: 'M', service: 'Outlook', color: '#2A7A8C' } };
+
+  R.welcome = () => `<div class="page onb">
+      <div class="onb-hero" style="background:${REGION_HERO.japan}"><div class="wordmark light"><span class="wm">Blackbook</span><span class="sub">ADVISOR</span></div>
+        <div class="onb-tag">Know who to call, what to say, and what to send. Every morning.</div></div>
+      <div class="pad">
+        <div class="serif-h" style="font-size:30px;margin-top:6px">Welcome to Blackbook</div>
+        <div class="sub-line" style="line-height:1.5">Sign in with the email you run your business from. Blackbook learns your voice and builds your client book in about a minute.</div>
+        <div class="stack" style="margin-top:20px">
+          ${Object.entries(PROVIDERS).map(([k, p]) => `<button class="btn ghost provider" data-act="onb-provider" data-p="${k}"><span class="mono" style="background:${p.color}">${p.mono}</span>Continue with ${p.label}</button>`).join('')}
+        </div>
+        <div class="muted" style="font-size:12.5px;text-align:center;margin-top:16px;line-height:1.5">Works with Gmail, Google Workspace, Outlook, and Microsoft 365.<br>Blackbook never sends anything without your tap.</div>
+        <div style="text-align:center;margin-top:18px;font-size:14px"><span class="muted">Already set up?</span> <button data-act="onb-finish" style="font-weight:600;text-decoration:underline">Sign in</button></div>
+      </div></div>`;
+
+  R.connect = () => {
+    const a = adv(), O = a.onboarding, pk = ui.provider || 'google', p = PROVIDERS[pk];
+    const email = pk === 'google' ? O.google : O.microsoft;
+    const extras = ui.extras || (ui.extras = { instagram: true, calls: true, messages: false, booking: false });
+    const extraDefs = [['instagram', 'Instagram', 'Saves, posts, and trips clients share'], ['calls', 'Phone and call notes', 'Summaries of client calls'], ['messages', 'iMessage and WhatsApp', 'Learn how you text, not just email'], ['booking', 'Booking tool', 'Past trips, spend, and supplier history']];
+    return `<div class="page">${navbar('Connect ' + p.service, { fallback: '#/welcome' })}
+      <div class="pad" style="padding-top:4px">
+        <div class="card row"><div class="avatar md">${a.initials}</div><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(a.name)}</div><div class="muted" style="font-size:13.5px">${esc(email)}</div></div><span class="mono sm" style="background:${p.color}">${p.mono}</span></div>
+        <div class="label section-title">Blackbook will read</div>
+        <div class="card perm-list">
+          ${[['Sent mail', 'To learn how you write: greetings, sign offs, length, tone.'], ['Inbox', 'To spot client requests, trip ideas, and thank you notes.'], ['Calendar', 'For calls, trips, and key dates you already track.'], ['Contacts', 'To build your client book and find family members.']].map(([t, d]) => `<div class="perm"><span class="perm-ic">${I.check}</span><div><b>${t}</b><div class="muted">${d}</div></div></div>`).join('')}
+        </div>
+        <div class="label section-title">Blackbook will never</div>
+        <div class="card perm-list never">
+          ${['Send a message without your tap', 'Share your clients with other advisors', 'Delete or change anything in your inbox'].map(t => `<div class="perm"><span class="perm-ic no">&times;</span><div><b style="font-weight:500">${t}</b></div></div>`).join('')}
+        </div>
+        <div class="label section-title">Add more signals (optional)</div>
+        <div class="card" style="padding:4px 16px">
+          ${extraDefs.map(([k, t, d]) => `<div class="between extra"><div><div style="font-weight:600;font-size:15px">${t}</div><div class="muted" style="font-size:13px">${d}</div></div><button class="switch ${extras[k] ? 'on' : ''}" data-act="onb-extra" data-k="${k}" aria-label="${t}"></button></div>`).join('')}
+        </div>
+        <button class="btn primary" style="margin-top:18px" data-act="onb-allow">Allow and continue</button>
+        <div class="muted" style="font-size:12.5px;text-align:center;margin-top:10px">Read only. You can disconnect anytime in Settings.</div>
+      </div></div>`;
+  };
+
+  function setupStages() {
+    const a = adv(), O = a.onboarding;
+    const ms = D.moments.slice(0, 3).map(m => [client(m.clientId), m]);
+    return [
+      { t: 'Reading your sent messages', s: `${PROVIDERS[ui.provider || 'google'].service} · last 3 years`, html: () => `
+          <div class="big-num" data-count="${O.messages}">0</div><div class="muted">sent messages read</div>
+          <div class="ticker">${O.subjects.map((x, i) => `<div style="animation-delay:${i * 0.28}s">${MAIL}<span>${esc(x)}</span></div>`).join('')}</div>` },
+      { t: 'Learning your voice', s: 'Tone, length, greetings, sign offs', html: () => `
+          <div class="pills pop">${a.voice.pills.map((x, i) => `<span class="pill" style="animation-delay:${i * 0.3}s">${esc(x)}</span>`).join('')}</div>
+          <div class="voice-rows">
+            <div class="kv"><span>Greeting</span><b>${esc(O.greeting.replace('{first}', 'Priya'))}</b></div>
+            <div class="kv"><span>Signs off</span><b>${esc(O.signoff)}</b></div>
+            <div class="kv"><span>Average length</span><b>${O.words} words</b></div>
+            <div class="kv"><span>Habit</span><b>${esc(O.habit)}</b></div>
+          </div>
+          <div class="muted" style="font-size:13px;margin-top:8px">Phrases you use: ${O.phrases.map(esc).join(', ')}</div>` },
+      { t: 'Building your client book', s: 'Contacts, trips, family, key dates', html: () => `
+          <div class="num-grid"><div><b data-count="${O.clients}">0</b><span>clients</span></div><div><b data-count="${O.keyDates}">0</b><span>key dates</span></div><div><b data-count="${O.lapsed}">0</b><span>lapsed</span></div></div>
+          <div class="av-row">${D.clients.slice(0, 8).map((c, i) => `<div class="avatar sm" style="background:${c.color};animation-delay:${i * 0.15}s">${c.initials}</div>`).join('')}</div>` },
+      { t: "Finding today's moments", s: 'Ranked by timing and value', html: () => `
+          <div class="stack">${ms.map(([c, m], i) => `<div class="mini" style="animation-delay:${i * 0.35}s"><span class="gold" style="font-weight:700">#${i + 1}</span><div class="avatar sm" style="background:${c.color}">${c.initials}</div><div style="min-width:0"><div style="font-weight:600;font-size:14.5px">${esc(c.name)}</div><span class="pill ${m.pill.kind === 'gold' ? '' : m.pill.kind}" style="font-size:11.5px;padding:2px 8px">${esc(m.pill.label)}</span></div></div>`).join('')}</div>` },
+      { t: 'Preparing your content', s: 'Drafts, training, partner offers', html: () => `
+          <div class="stack">${[[D.moments.length + ' drafts written in your voice', 'Ready to review in Today'], ['Training path: ' + a.track, '3 modules picked for you this quarter'], ['3 partner offers matched', 'Japan, Puglia, and ski 2027'], ['Your business dashboard', 'Sales, commissions, and pipeline']].map(([t, d], i) => `<div class="mini" style="animation-delay:${i * 0.35}s"><span class="perm-ic">${I.check}</span><div><div style="font-weight:600;font-size:14.5px">${esc(t)}</div><div class="muted" style="font-size:12.5px">${esc(d)}</div></div></div>`).join('')}</div>` }
+    ];
+  }
+
+  R.setup = () => {
+    const st = setupStages();
+    return `<div class="page pad setup" id="setup" style="padding-top:18px">
+      <div class="between"><div class="wordmark"><span class="wm" style="font-size:26px">Blackbook</span><span class="sub">ADVISOR</span></div><button class="muted" data-act="onb-skip" style="font-size:14px">Skip</button></div>
+      <div class="serif-h" style="font-size:28px;margin-top:18px" id="setup-title">Setting up Blackbook for ${esc(adv().first)}</div>
+      <div class="bar" style="margin:12px 0 18px"><i id="setup-bar" style="width:0%"></i></div>
+      <div class="steps">${st.map((x, i) => `<div class="step" data-i="${i}"><span class="dot"></span><div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div></div>`).join('')}</div>
+      <div class="card setup-card" id="setup-card"></div>
+    </div>`;
+  };
+
+  function runSetup() {
+    const run = ui.setupRun = (ui.setupRun || 0) + 1;
+    const st = setupStages(), DUR = 2400;
+    const alive = () => ui.setupRun === run && document.getElementById('setup');
+    const show = i => {
+      if (!alive()) return;
+      if (i >= st.length) { $('#setup-bar').style.width = '100%'; return setTimeout(() => { if (alive()) go('#/ready'); }, 500); }
+      document.querySelectorAll('.step').forEach((el, j) => { el.className = 'step' + (j < i ? ' done' : j === i ? ' active' : ''); el.querySelector('.dot').innerHTML = j < i ? I.check : ''; });
+      $('#setup-bar').style.width = Math.round(i / st.length * 100) + '%';
+      const card = $('#setup-card');
+      card.innerHTML = `<div class="label">${esc(st[i].t)}</div><div class="setup-body">${st[i].html()}</div>`;
+      card.querySelectorAll('[data-count]').forEach(el => countUp(el, +el.dataset.count, 1600, alive));
+      setTimeout(() => show(i + 1), DUR);
+    };
+    show(0);
+  }
+  function countUp(el, to, dur, alive) {
+    const t0 = performance.now();
+    const f = now => { if (!alive()) return; const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+
+  R.ready = () => {
+    const a = adv(), O = a.onboarding;
+    return `<div class="page pad" style="padding-top:26px">
+      <div style="text-align:center"><div class="confirm-screen" style="padding:10px 0 0"><div class="big-check">${I.check}</div></div>
+        <div class="serif-h" style="font-size:32px">You're all set, ${esc(a.first)}</div>
+        <div class="sub-line" style="line-height:1.5;margin-top:6px">Blackbook learned your voice from ${O.messages.toLocaleString('en-US')} messages and found ${O.clients} clients.</div></div>
+      <div class="card" style="margin-top:20px"><div class="label">Your voice</div><div class="pills" style="margin-top:10px">${a.voice.pills.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>
+        <div class="bubble-wrap" style="margin-top:14px"><div class="bubble ${a.voice.channel === 'Email' ? 'email' : 'imessage'}" style="font-size:14.5px">${esc(D.moments[0].drafts[a.id][0].split('\n\n').slice(0, a.id === 'marco' ? 2 : 1).join('\n\n'))}${a.id === 'marco' ? '...' : ''}</div></div>
+        <div class="muted" style="font-size:12.5px;margin-top:8px">A sample draft. You can adjust your voice anytime.</div></div>
+      <div class="kpis" style="margin-top:12px"><div class="card kpi"><div class="k">Moments today</div><div class="v">${D.moments.length}</div></div><div class="card kpi" style="margin-top:0"><div class="k">Key dates found</div><div class="v">${O.keyDates}</div></div></div>
+      <button class="btn primary" style="margin-top:18px" data-act="onb-finish">Open Today</button>
+    </div>`;
   };
 
   /* ================= Router ================= */
@@ -458,7 +574,11 @@
     lesson: { r: 'lesson', tab: 'learn', note: 'lesson' },
     feed: { r: 'feed', tab: 'feed', note: 'feed' },
     business: { r: 'business', tab: 'today', note: 'business' },
-    settings: { r: 'settings', tab: 'today', note: 'settings' }
+    settings: { r: 'settings', tab: 'today', note: 'settings' },
+    welcome: { r: 'welcome', tab: null, note: 'welcome' },
+    connect: { r: 'connect', tab: null, note: 'connect' },
+    setup: { r: 'setup', tab: null, note: 'setup' },
+    ready: { r: 'ready', tab: null, note: 'ready' }
   };
   function parse() {
     const h = location.hash.replace(/^#\/?/, '') || 'today';
@@ -495,6 +615,7 @@
       inp.addEventListener('input', () => { ui.clientQuery = inp.value; list.innerHTML = clientList(rt.q); });
     }
     if (rt.name === 'draft') typeBubble();
+    if (rt.name === 'setup') runSetup();
   }
   function typeBubble() {
     const b = $('#bubble'); if (!b) return;
@@ -593,7 +714,13 @@
     toast: el => toast(el.dataset.msg),
     advisor: el => setAdvisor(el.dataset.id),
     fab: () => { prefs.fab = !prefs.fab; savePrefs(); render(true); },
-    reset: () => resetDemo()
+    reset: () => resetDemo(),
+    'onb-provider': el => { ui.provider = el.dataset.p; go('#/connect'); },
+    'onb-extra': el => { ui.extras[el.dataset.k] = !ui.extras[el.dataset.k]; render(true); },
+    'onb-allow': () => go('#/setup'),
+    'onb-skip': () => go('#/ready'),
+    'onb-finish': () => { S.onboarded = true; save(); go('#/today'); },
+    replay: () => { closeSheet(); go('#/welcome'); }
   };
   function captureEdit() { const b = $('#bubble'); if (b && ui.editing) ui.edits[b.dataset.ck] = b.innerText; }
   function saveProposal(clientId, status) {
@@ -612,7 +739,7 @@
   function resetDemo() {
     S = seedState(); save();
     Object.assign(ui, { typed: {}, edits: {}, channel: {}, editing: false, builder: null, clientQuery: '', tripsOpen: {}, quiz: {}, feedFilter: 'All', approvedView: null });
-    closeSheet(); toast('Demo reset'); go('#/today');
+    closeSheet(); toast('Demo reset'); go('#/welcome');
   }
 
   /* ================= Screen notes ================= */
@@ -634,7 +761,7 @@
     panel.innerHTML = `<div class="label">Screen notes${notesOverride[key] ? ' · edited' : ''}</div>${notesBody(key, ui.notesEdit)}
       <div class="presenter"><div class="label">Presenter controls</div>
         <div class="seg2">${Object.values(D.advisors).map(x => `<button class="${x.id === a.id ? 'on' : ''}" data-nact="advisor" data-id="${x.id}">${x.first} · ${x.voice.channel}</button>`).join('')}</div>
-        <div class="tools" style="margin-top:10px"><button data-nact="share">Copy demo link</button><button data-nact="reset">Reset demo</button></div>
+        <div class="tools" style="margin-top:10px"><button data-nact="signup">Show signup</button><button data-nact="share">Copy demo link</button><button data-nact="reset">Reset demo</button></div>
         <div class="small">Edits to notes are saved in this browser. Use Export notes and paste the result into explanations.js to make them permanent for everyone.</div></div>`;
     const fab = $('#notes-fab'); fab.classList.toggle('off', !prefs.fab);
   }
@@ -657,6 +784,7 @@
     } else if (act === 'advisor') setAdvisor(el.dataset.id);
     else if (act === 'share') { copy(location.origin + location.pathname); toast('Demo link copied'); }
     else if (act === 'reset') resetDemo();
+    else if (act === 'signup') go('#/welcome');
   }
   function openNotesSheet() { openSheet(`<div class="notes-sheet"><div class="label">Screen notes</div>${notesBody(ui.noteKey, ui.notesEdit).replace('class="why"', '')}</div>`); }
 
@@ -680,6 +808,7 @@
   window.addEventListener('hashchange', () => { closeSheet(); render(); });
   window.addEventListener('storage', e => { if (e.key === SKEY) { S = load(SKEY, seedState); render(true); } if (e.key === NKEY) { notesOverride = load(NKEY, () => ({})); render(true); } });
 
+  if (!S.onboarded && (!location.hash || location.hash === '#/' || location.hash === '#/today')) location.replace('#/welcome');
   render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

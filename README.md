@@ -8,6 +8,7 @@ On a laptop the app shows inside a phone frame, with a **Screen notes** panel on
 
 ## Demo script (under 5 minutes)
 
+0. First visit opens the signup flow: Continue with Google, review permissions, then watch Blackbook learn the advisor's voice and build their client book (about 12 seconds, or tap Skip). Replay it any time from Settings or the presenter controls.
 1. Open the app as Julia. Today shows 6 moments.
 2. Tap Priya & Daniel Whitman. Show key dates, preferences, and signals.
 3. Open the draft. Point out "Written in your voice" and "Why this message". Tap Send.
