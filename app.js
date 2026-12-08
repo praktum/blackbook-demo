@@ -69,9 +69,24 @@
     other: 'linear-gradient(180deg, #E6DACB 0%, #B49C80 45%, #5E4C3A 100%)'
   };
 
+  // Destination photos (Unsplash License). If a file is missing, the gradient shows instead.
+  const PHOTOS = { kyoto: 'images/kyoto.jpg', florence: 'images/florence.jpg', puglia: 'images/puglia.jpg', costarica: 'images/costa-rica.jpg', aspen: 'images/aspen.jpg', borabora: 'images/bora-bora.jpg', serengeti: 'images/serengeti.jpg' };
+  const REGION_PHOTO = { japan: 'kyoto', italy: 'florence', costarica: 'costarica', aspen: 'aspen', polynesia: 'borabora', tanzania: 'serengeti' };
+  function heroBg(trip) {
+    const g = REGION_HERO[trip.region] || REGION_HERO.other;
+    const ph = PHOTOS[trip.photo || REGION_PHOTO[trip.region]];
+    return ph ? `url('${ph}') center / cover no-repeat, ${g}` : g;
+  }
+  const SOC_ICON = {
+    Instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    LinkedIn: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><text x="12" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Arial">in</text></svg>',
+    Facebook: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><text x="12.5" y="17.5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Arial">f</text></svg>',
+    TikTok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 3v11.5a3.5 3.5 0 11-3.5-3.5"/><path d="M14 3c.5 2.6 2.3 4.4 5 4.6"/></svg>'
+  };
+
   /* ================= Domain ================= */
   function tripFor(clientId, p) {
-    if (p && p.custom) return Object.assign({ region: 'other', travelers: 2 }, p.custom);
+    if (p && p.custom) { const seed = D.proposals.find(x => x.id === p.id); return Object.assign({ region: 'other', travelers: 2 }, p.custom, seed && seed.custom); }
     const m = moment(clientId);
     if (m) return m.trip;
     const c = client(clientId);
@@ -182,6 +197,7 @@
       <div class="pad" style="padding-top:6px">
         <div class="row"><div class="avatar lg" style="background:${c.color}">${c.initials}</div>
           <div><div class="serif-h" style="font-size:28px;margin:0">${esc(c.name)}</div><div class="sub-line">Client since ${c.since} · ${c.trips} trips · ${kfmt(c.ltv)} lifetime</div></div></div>
+        ${c.social.length ? `<div class="socials">${c.social.map(([n, h], i) => `<button class="soc soc-${n.toLowerCase()}" data-act="social" data-id="${id}" data-i="${i}">${SOC_ICON[n]}<span>${esc(h)}</span></button>`).join('')}</div>` : ''}
         <div class="card" style="margin-top:18px"><div class="label">Key dates</div><div style="margin-top:8px">
           ${dates.map(k => `<div class="kv"><span>${esc(k.label)}</span><span class="r ${k === next ? 'strong' : ''}">${mdLabel(k.md)}${k === next ? ' · ' + k.days + ' days' : ''}</span></div>`).join('')}
         </div></div>
@@ -287,7 +303,7 @@
     const trip = tripFor(p.clientId, p), a = D.advisors[p.advisor];
     const m = moment(p.clientId);
     const total = totalFor(items, trip.travelers);
-    return { items, trip, a, total, deposit: Math.round(total * 0.2 / 100) * 100, note: (m && !p.custom) ? m.note : 'I put this together with you in mind. Every detail can be adjusted.', hero: REGION_HERO[trip.region] || REGION_HERO.other };
+    return { items, trip, a, total, deposit: Math.round(total * 0.2 / 100) * 100, note: (m && !p.custom) ? m.note : 'I put this together with you in mind. Every detail can be adjusted.', hero: heroBg(trip) };
   }
 
   R.proposal = ([pid]) => {
@@ -343,14 +359,14 @@
     const list = Object.values(S.proposals).filter(p => p.advisor === S.advisor).sort((a, b) => (b.updated === 'Today') - (a.updated === 'Today'));
     const order = ['Approved', 'Viewed', 'Sent', 'Draft'];
     const counts = order.map(s => [s, list.filter(p => p.status === s).length]);
-    return `<div class="page">${brandHeader()}<div class="pad" style="padding-top:0"><h1 class="serif">Proposals</h1>
+    return `<div class="page">${brandHeader()}<div class="pad" style="padding-top:0"><div class="between"><h1 class="serif">Proposals</h1><button class="new-btn" data-act="new-prop">+ New proposal</button></div>
       <div class="sub-line">${list.length} proposals · ${counts.filter(c => c[1]).map(c => c[1] + ' ' + c[0].toLowerCase()).join(', ')}</div>
       <div class="stack" style="margin-top:16px">${list.map(p => {
         const v = proposalView(p), c = client(p.clientId);
         return `<div class="card prop-row pressable" data-nav="#/proposal/${p.id}"><div class="thumb" style="background:${v.hero}"></div>
           <div style="flex:1;min-width:0"><div class="t">${esc(v.trip.name)}</div><div class="m">${esc(c.name)} · ${money(v.total)}</div><div class="m">Updated ${esc(p.updated)}</div></div>${statusPill(p.status)}</div>`;
       }).join('')}</div>
-      <div class="muted" style="font-size:13.5px;margin-top:16px;text-align:center">Build a new proposal from any client profile.</div></div></div>`;
+      <div class="muted" style="font-size:13.5px;margin-top:16px;text-align:center">Start one with New proposal, or from any client profile.</div></div></div>`;
   };
 
   R.learn = () => {
@@ -720,7 +736,28 @@
     'onb-allow': () => go('#/setup'),
     'onb-skip': () => go('#/ready'),
     'onb-finish': () => { S.onboarded = true; save(); go('#/today'); },
-    replay: () => { closeSheet(); go('#/welcome'); }
+    replay: () => { closeSheet(); go('#/welcome'); },
+    social: el => {
+      const c = client(el.dataset.id), [n, h] = c.social[+el.dataset.i];
+      const seen = c.signals.filter(s => s.src === n);
+      openSheet(`<div class="row"><span class="soc-big soc-${n.toLowerCase()}">${SOC_ICON[n]}</span><div><div style="font-weight:600;font-size:17px">${esc(h)}</div><div class="muted" style="font-size:13.5px">${n} · ${esc(c.name)}</div></div></div>
+        <div class="label section-title">What Blackbook noticed</div>
+        <div class="card">${seen.length ? seen.map(s => `<div class="signal"><span class="pill blue">${esc(s.date)}</span><div>${esc(s.text)}</div></div>`).join('') : `<div class="muted" style="font-size:14.5px">No new activity in the last 30 days.</div>`}</div>
+        <div class="muted" style="font-size:13px;margin:12px 0 14px;line-height:1.45">Posts, saves, and life events from connected social accounts show up as signals on Today.</div>
+        <button class="btn primary" data-act="sheet-done" data-msg="Opens ${n} in the full app">Open in ${n}</button>`);
+    },
+    'new-prop': () => {
+      openSheet(`<div class="serif-h" style="font-size:26px;margin-top:0">New proposal</div><div class="muted" style="font-size:14px">Choose a client to start building.</div>
+        <div class="search" style="margin:14px 0 10px">${I.search}<input id="np-search" placeholder="Search clients" autocomplete="off"></div><div id="np-list" class="stack"></div>`);
+      const list = $('#np-list'), inp = $('#np-search');
+      const draw = () => {
+        const s = inp.value.trim().toLowerCase();
+        const cs = D.clients.filter(c => !s || c.name.toLowerCase().includes(s));
+        list.innerHTML = cs.map(c => { const m = moment(c.id); return `<div class="card client-row pressable" data-act="np-pick" data-id="${c.id}"><div class="avatar sm" style="background:${c.color}">${c.initials}</div><div style="flex:1;min-width:0"><b style="font-weight:600">${esc(c.name)}</b><div class="meta">${m ? 'Suggested: ' + esc(m.suggest) : 'Last trip: ' + esc(c.lastTrip)}</div></div>${I.chev}</div>`; }).join('') || '<div class="empty">No clients match.</div>';
+      };
+      inp.addEventListener('input', draw); draw();
+    },
+    'np-pick': el => { closeSheet(); ui.builder = { clientId: el.dataset.id, cat: 'Hotels', sel: [] }; go('#/builder/' + el.dataset.id); }
   };
   function captureEdit() { const b = $('#bubble'); if (b && ui.editing) ui.edits[b.dataset.ck] = b.innerText; }
   function saveProposal(clientId, status) {

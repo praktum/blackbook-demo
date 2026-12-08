@@ -1,5 +1,5 @@
 // Network first, cache fallback: always fresh when online, still works offline.
-const CACHE = 'blackbook-v2';
+const CACHE = 'blackbook-v3';
 const CORE = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'explanations.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });

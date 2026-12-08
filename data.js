@@ -287,13 +287,31 @@ window.BB_DATA = (function () {
     }
   ];
 
+
+  // Social profiles (fictional handles). Shown on the client profile.
+  const SOCIAL = {
+    whitman: [['Instagram', '@priyawhitman.travels'], ['LinkedIn', 'Daniel Whitman'], ['Facebook', 'Priya Whitman']],
+    marchetti: [['Instagram', '@sofia.marchetti'], ['TikTok', '@sofiaeats']],
+    okafor: [['Instagram', '@okafor.family'], ['Facebook', 'Adaeze Okafor']],
+    chen: [['Instagram', '@mchen.ski'], ['LinkedIn', 'Michael Chen']],
+    laurent: [['Instagram', '@amelielaurent'], ['Facebook', 'Amelie Laurent']],
+    haddad: [['Instagram', '@nadia.h.photo'], ['LinkedIn', 'Nadia Haddad']],
+    park: [['Instagram', '@gracepark.art'], ['LinkedIn', 'Grace Park']],
+    brooks: [['Instagram', '@ellie.brooks'], ['Facebook', 'Ellie Brooks']],
+    rivera: [['Facebook', 'Carmen Rivera'], ['Instagram', '@riverafam5']],
+    nakamura: [['Instagram', '@ken.nakamura.onsen'], ['LinkedIn', 'Ken Nakamura']],
+    bennett: [['Instagram', '@olivia.in.gardens'], ['Facebook', 'Olivia Bennett']],
+    hoffman: [['Instagram', '@hoffmans.outside'], ['TikTok', '@lucasandmira']]
+  };
+  clients.forEach(c => { c.social = SOCIAL[c.id] || []; });
+
   /* ---------------- Today moments (ranked) ---------------- */
   const moments = [
     {
       clientId: 'whitman', pill: { label: 'Anniversary in 18 days', kind: 'gold' },
       reason: '10th anniversary on December 12. Priya mentioned Japan for cherry blossom season on your November 18 call.',
       suggest: 'Kyoto and Hakone, late March 2027',
-      trip: { name: 'Whitman anniversary, Japan', region: 'japan', dates: 'Mar 24 to Mar 31, 2027', datesLong: 'March 24 to March 31, 2027', travelers: 2, travelerLabel: '2 adults · Priya & Daniel', for: 'Priya & Daniel', title: 'Ten years, Kyoto in bloom', matched: 'Aman preference, private guides, pescatarian options' },
+      trip: { name: 'Whitman anniversary, Japan', region: 'japan', photo: 'kyoto', dates: 'Mar 24 to Mar 31, 2027', datesLong: 'March 24 to March 31, 2027', travelers: 2, travelerLabel: '2 adults · Priya & Daniel', for: 'Priya & Daniel', title: 'Ten years, Kyoto in bloom', matched: 'Aman preference, private guides, pescatarian options' },
       note: 'You two have earned this one. I built it around the blossoms, quiet mornings, and the best kaiseki in Kyoto.',
       why: [['Anniversary Dec 12', 'client profile'], ['Japan interest', 'call, Nov 18'], ['Prefers Aman', '3 past bookings'], ['Saved ryokan post', 'Instagram, Nov 2']],
       subject: { marco: 'An idea for your tenth anniversary', julia: 'Ten years!' },
@@ -313,7 +331,7 @@ window.BB_DATA = (function () {
       clientId: 'marchetti', pill: { label: 'Instagram', kind: 'blue' },
       reason: 'Posted from Lake Como yesterday. Asked about Puglia for summer on her October 30 email.',
       suggest: 'Masseria stay in Puglia, June 2027',
-      trip: { name: 'Sofia in Puglia', region: 'italy', dates: 'Jun 8 to Jun 14, 2027', datesLong: 'June 8 to June 14, 2027', travelers: 1, travelerLabel: '1 adult · Sofia', for: 'Sofia', title: 'Puglia, slow and golden', matched: 'Boutique hotels, sea views, wine tastings' },
+      trip: { name: 'Sofia in Puglia', region: 'italy', photo: 'puglia', dates: 'Jun 8 to Jun 14, 2027', datesLong: 'June 8 to June 14, 2027', travelers: 1, travelerLabel: '1 adult · Sofia', for: 'Sofia', title: 'Puglia, slow and golden', matched: 'Boutique hotels, sea views, wine tastings' },
       note: 'Olive groves, long lunches, and one perfect day on the water. Summer the way you like it.',
       why: [['Lake Como post', 'Instagram, Nov 23'], ['Puglia for summer', 'email, Oct 30'], ['Loved the boat day', 'call, Aug 2']],
       subject: { marco: 'Puglia for June', julia: 'Puglia!' },
@@ -332,7 +350,7 @@ window.BB_DATA = (function () {
       clientId: 'okafor', pill: { label: 'Email', kind: 'green' },
       reason: 'Asked about spring break with the kids (9 and 12). Prefers villas with staff.',
       suggest: 'Costa Rica villa, March 2027',
-      trip: { name: 'Okafor spring break, Costa Rica', region: 'costarica', dates: 'Mar 20 to Mar 27, 2027', datesLong: 'March 20 to March 27, 2027', travelers: 4, travelerLabel: '2 adults, 2 kids · Okafor family', for: 'the Okafor family', title: 'Pura vida, all four of you', matched: 'Villas with staff, kids clubs, private pools' },
+      trip: { name: 'Okafor spring break, Costa Rica', region: 'costarica', photo: 'costarica', dates: 'Mar 20 to Mar 27, 2027', datesLong: 'March 20 to March 27, 2027', travelers: 4, travelerLabel: '2 adults, 2 kids · Okafor family', for: 'the Okafor family', title: 'Pura vida, all four of you', matched: 'Villas with staff, kids clubs, private pools' },
       note: 'A villa with its own team, adventure for Ada and Tobi, and real rest for the two of you.',
       why: [['Spring break with kids', 'email, Nov 20'], ['Prefers villas with staff', 'client profile'], ['Liked zip line reel', 'Instagram, Oct 4'], ['Kids want adventure', 'call, Jul 30']],
       subject: { marco: 'Spring break villa in Costa Rica', julia: 'Spring break idea' },
@@ -351,7 +369,7 @@ window.BB_DATA = (function () {
       clientId: 'chen', pill: { label: 'No trip in 7 months', kind: 'rose' },
       reason: 'Usually books Q4 ski. Aspen in 2025 and 2026. Nothing on the books for this season yet.',
       suggest: 'Aspen, Presidents Day week 2027',
-      trip: { name: 'Chen ski week, Aspen', region: 'aspen', dates: 'Feb 13 to Feb 18, 2027', datesLong: 'February 13 to February 18, 2027', travelers: 2, travelerLabel: '2 adults · Michael & Lena', for: 'Michael & Lena', title: 'Back on the mountain', matched: 'Ski in, ski out, suites, early check-in' },
+      trip: { name: 'Chen ski week, Aspen', region: 'aspen', photo: 'aspen', dates: 'Feb 13 to Feb 18, 2027', datesLong: 'February 13 to February 18, 2027', travelers: 2, travelerLabel: '2 adults · Michael & Lena', for: 'Michael & Lena', title: 'Back on the mountain', matched: 'Ski in, ski out, suites, early check-in' },
       note: 'Same mountain, better room, first chair. Welcome back.',
       why: [['No trip in 7 months', 'past bookings'], ['Books Q4 ski', '3 past bookings'], ['Loved Aspen', 'email, Apr 12']],
       subject: { marco: 'Aspen this winter', julia: 'Aspen?' },
@@ -370,7 +388,7 @@ window.BB_DATA = (function () {
       clientId: 'laurent', pill: { label: 'Birthday in 46 days', kind: 'gold' },
       reason: "Theo turns 50 on January 9. Amelie said on your November 10 call she wants to do something big.",
       suggest: 'Bora Bora surprise, January 2027',
-      trip: { name: "Theo's 50th, Bora Bora", region: 'polynesia', dates: 'Jan 7 to Jan 12, 2027', datesLong: 'January 7 to January 12, 2027', travelers: 2, travelerLabel: '2 adults · Amelie & Theo', for: 'Amelie & Theo', title: 'Fifty, over the water', matched: 'Overwater villas, spa, surprises' },
+      trip: { name: "Theo's 50th, Bora Bora", region: 'polynesia', photo: 'borabora', dates: 'Jan 7 to Jan 12, 2027', datesLong: 'January 7 to January 12, 2027', travelers: 2, travelerLabel: '2 adults · Amelie & Theo', for: 'Amelie & Theo', title: 'Fifty, over the water', matched: 'Overwater villas, spa, surprises' },
       note: "Theo, happy fiftieth. Amelie planned every bit of this. I just made the calls.",
       why: [["Theo's 50th Jan 9", 'client profile'], ['Wants something big', 'call, Nov 10'], ['Loved sunset dinner', 'email, Feb 26']],
       subject: { marco: "An idea for Theo's 50th", julia: "Theo's 50th" },
@@ -389,7 +407,7 @@ window.BB_DATA = (function () {
       clientId: 'haddad', pill: { label: 'Instagram', kind: 'blue' },
       reason: "Posted from Marrakech. On an October 15 call she asked about a safari for her parents' 40th anniversary.",
       suggest: 'Serengeti migration safari, July 2027',
-      trip: { name: 'Haddad family safari, Tanzania', region: 'tanzania', dates: 'Jul 10 to Jul 16, 2027', datesLong: 'July 10 to July 16, 2027', travelers: 4, travelerLabel: '4 adults · Haddad family', for: 'the Haddad family', title: 'Forty years, under the Serengeti sky', matched: 'Wildlife, multigenerational, design lodges' },
+      trip: { name: 'Haddad family safari, Tanzania', region: 'tanzania', photo: 'serengeti', dates: 'Jul 10 to Jul 16, 2027', datesLong: 'July 10 to July 16, 2027', travelers: 4, travelerLabel: '4 adults · Haddad family', for: 'the Haddad family', title: 'Forty years, under the Serengeti sky', matched: 'Wildlife, multigenerational, design lodges' },
       note: 'Forty years deserves a sunrise like this one. Your parents will talk about it for the next forty.',
       why: [['Marrakech post', 'Instagram, Nov 21'], ["Parents' 40th safari", 'call, Oct 15'], ['Best migration month', 'email, Sep 2']],
       subject: { marco: "A safari for your parents' fortieth", julia: 'Safari idea' },
@@ -444,13 +462,13 @@ window.BB_DATA = (function () {
     { id: 'julia-whitman', advisor: 'julia', clientId: 'whitman', status: 'Draft', items: ['aman-kyoto', 'gora-kadan'], updated: 'Nov 22' },
     { id: 'julia-marchetti', advisor: 'julia', clientId: 'marchetti', status: 'Sent', items: ['masseria-sd', 'due-camini', 'puglia-sail'], updated: 'Nov 19' },
     { id: 'julia-okafor', advisor: 'julia', clientId: 'okafor', status: 'Viewed', items: ['fs-papagayo'], updated: 'Nov 21' },
-    { id: 'julia-bennett', advisor: 'julia', clientId: 'bennett', status: 'Approved', items: ['vsm-florence', 'pinchiorri', 'air-italy'], updated: 'Nov 12', custom: { name: 'Bennett sisters, Florence', title: 'Florence in spring', for: 'Olivia & Claire', datesLong: 'April 14 to April 18, 2027', travelers: 2 } },
-    { id: 'julia-park', advisor: 'julia', clientId: 'park', status: 'Sent', items: ['fs-borabora'], updated: 'Nov 16', custom: { name: 'Park family, Bora Bora', title: 'Mother and daughter, over the lagoon', for: 'Grace', datesLong: 'May 2 to May 7, 2027', travelers: 2 } },
+    { id: 'julia-bennett', advisor: 'julia', clientId: 'bennett', status: 'Approved', items: ['vsm-florence', 'pinchiorri', 'air-italy'], updated: 'Nov 12', custom: { name: 'Bennett sisters, Florence', photo: 'florence', region: 'italy', title: 'Florence in spring', for: 'Olivia & Claire', datesLong: 'April 14 to April 18, 2027', travelers: 2 } },
+    { id: 'julia-park', advisor: 'julia', clientId: 'park', status: 'Sent', items: ['fs-borabora'], updated: 'Nov 16', custom: { name: 'Park family, Bora Bora', photo: 'borabora', region: 'polynesia', title: 'Mother and daughter, over the lagoon', for: 'Grace', datesLong: 'May 2 to May 7, 2027', travelers: 2 } },
     { id: 'marco-whitman', advisor: 'marco', clientId: 'whitman', status: 'Draft', items: ['aman-kyoto'], updated: 'Nov 22' },
     { id: 'marco-chen', advisor: 'marco', clientId: 'chen', status: 'Viewed', items: ['little-nell', 'element-47'], updated: 'Nov 20' },
     { id: 'marco-laurent', advisor: 'marco', clientId: 'laurent', status: 'Sent', items: ['fs-borabora'], updated: 'Nov 18' },
     { id: 'marco-haddad', advisor: 'marco', clientId: 'haddad', status: 'Draft', items: ['singita-sasakwa', 'serengeti-balloon'], updated: 'Nov 23' },
-    { id: 'marco-park', advisor: 'marco', clientId: 'park', status: 'Approved', items: ['vsm-florence', 'pinchiorri'], updated: 'Nov 9', custom: { name: 'Grace in Florence', title: 'Florence, slowly', for: 'Grace', datesLong: 'May 20 to May 24, 2027', travelers: 1 } }
+    { id: 'marco-park', advisor: 'marco', clientId: 'park', status: 'Approved', items: ['vsm-florence', 'pinchiorri'], updated: 'Nov 9', custom: { name: 'Grace in Florence', photo: 'florence', region: 'italy', title: 'Florence, slowly', for: 'Grace', datesLong: 'May 20 to May 24, 2027', travelers: 1 } }
   ];
 
   /* ---------------- Training (8) ---------------- */
