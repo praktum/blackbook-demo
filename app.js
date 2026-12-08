@@ -138,7 +138,7 @@
   function brandHeader() {
     const a = adv();
     return `<div class="topbar"><div class="wordmark"><span class="wm">Blackbook</span><span class="sub">ADVISOR</span></div>
-      <button class="avatar" data-nav="#/business" aria-label="My business">${a.initials}</button></div>`;
+      <button class="avatar" data-nav="#/business" aria-label="Performance">${a.initials}</button></div>`;
   }
   function navbar(title, opts = {}) {
     return `<div class="navbar"><div class="side">${opts.left || `<button class="back" data-back="${opts.fallback || '#/today'}" aria-label="Back">${I.back}</button>`}</div>
@@ -182,7 +182,7 @@
     }).join('')}</div>` : '';
     return `<div class="page">${brandHeader()}
       <div class="greet"><h1 class="serif">Good morning, ${a.first}</h1><div class="sub-line">Tuesday, November 24 · ${D.moments.length} client moments today</div></div>
-      <div class="stats"><div class="stat"><b>${D.moments.length}</b><span>moments</span></div><div class="stat"><b>${open.length}</b><span>drafts ready</span></div><div class="stat"><b>${a.perf.openValue}</b><span>open proposals</span></div></div>
+      <div class="stats"><div class="stat"><b>${D.moments.length}</b><span>moments</span></div><div class="stat"><b>${open.length}</b><span>drafts ready</span></div><div class="stat pressable" data-nav="#/business"><b>${a.perf.openValue}</b><span>open proposals</span></div></div>
       <div class="pad"><div class="stack">${cards || '<div class="card empty">All caught up. Every moment today is handled.</div>'}</div>${doneHtml}</div></div>`;
   };
 
@@ -437,11 +437,18 @@
     const ML = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N'];
     return `<div class="page"><div class="topbar"><div class="wordmark"><span class="wm">Blackbook</span><span class="sub">ADVISOR</span></div>
         <div class="row" style="gap:10px"><button data-nav="#/settings" aria-label="Settings" style="color:var(--muted)">${I.gear}</button><div class="avatar">${a.initials}</div></div></div>
-      <div class="pad" style="padding-top:0"><h1 class="serif">My business</h1><div class="sub-line">${P.range}</div>
-        <div class="kpis" style="margin-top:16px"><div class="card kpi"><div class="k">Sales booked</div><div class="v">${P.sales}</div><div class="d">${P.salesYoY}</div></div>
+      <div class="pad" style="padding-top:0"><h1 class="serif">Performance</h1><div class="sub-line">${P.range}</div>
+        <div class="rank-card" data-act="scroll-rank"><div><div class="label">Company ranking</div><div class="rank-big">#${P.rank} <span>of ${D.leaderboard.total} advisors</span></div><div class="rank-sub">${P.percentile} · ${P.rankMove}</div></div><div class="rank-medal">${P.rank}</div></div>
+        <div class="kpis" style="margin-top:12px"><div class="card kpi"><div class="k">Trips booked</div><div class="v">${P.trips}</div><div class="d">${P.tripsYoY}</div></div>
+          <div class="card kpi" style="margin-top:0"><div class="k">Avg trip value</div><div class="v">${P.avgTrip}</div><div class="d" style="color:var(--muted)">per booking</div></div></div>
+        <div class="kpis" style="margin-top:16px"><div class="card kpi"><div class="k">Revenue generated</div><div class="v">${P.sales}</div><div class="d">${P.salesYoY}</div></div>
           <div class="card kpi" style="margin-top:0"><div class="k">Commission earned</div><div class="v">${P.commission}</div><div class="d">${P.commissionYoY}</div></div></div>
         <div class="card" style="margin-top:12px"><div class="between"><span class="label">Monthly sales</span><span class="muted" style="font-size:12px">$${max}K</span></div>
           <div class="chart">${P.monthly.map((v, i) => `<div class="col"><div class="b ${i === P.monthly.length - 1 ? 'now' : ''}" style="height:${Math.round(v / max * 130)}px" title="$${v}K"></div><span class="m">${ML[i]}</span></div>`).join('')}</div></div>
+        <div class="card"><div class="label">Top locations</div><div style="margin-top:10px">${P.topLocations.map(([n, rev, t]) => `<div class="loc-row"><div class="between"><span style="font-weight:600">${esc(n)}</span><span>${kfmt(rev)} <span class="muted" style="font-size:12.5px">· ${t} trips</span></span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.round(rev / P.topLocations[0][1] * 100)}%"></i></div></div>`).join('')}</div></div>
+        <div class="card"><div class="label">Top clients</div><div style="margin-top:6px">${P.topClients.map(([cid, rev, t], i) => { const c = client(cid); return `<div class="top-client pressable" data-nav="#/client/${cid}"><span class="gold" style="font-weight:700;width:18px">${i + 1}</span><div class="avatar sm" style="background:${c.color}">${c.initials}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${esc(c.name)}</div><div class="muted" style="font-size:12.5px">${t} trip${t > 1 ? 's' : ''} this year</div></div><b>${kfmt(rev)}</b></div>`; }).join('')}</div></div>
+        <div class="card" id="leaderboard"><div class="between"><span class="label">Leaderboard</span><span class="muted" style="font-size:12px">Sales, year to date</span></div><div style="margin-top:6px">${D.leaderboard.rows.map((r, i) => { const me = r.id === a.id, other = r.id ? D.advisors[r.id] : null; const nm = other ? other.name : r.name, off = other ? other.city : r.office; return `<div class="lb-row ${me ? 'me' : ''}"><span class="lb-rank">${i + 1}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${esc(nm)}${me ? ' (you)' : ''}</div><div class="muted" style="font-size:12.5px">${esc(off)} · ${r.trips} trips</div></div><b>${kfmt(r.sales)}</b></div>`; }).join('')}</div>
+          <div class="muted" style="font-size:12.5px;margin-top:10px">${D.leaderboard.total - D.leaderboard.rows.length} more advisors not shown.</div></div>
         <div class="card"><div class="label">Pipeline</div><div style="margin-top:8px">
           <div class="kv"><span>Proposals out</span><b>${P.proposalsOut}</b></div><div class="kv"><span>Proposal to booking rate</span><b>${P.rate}</b></div><div class="kv"><span>Commissions due from suppliers</span><b>${P.due}</b></div></div></div>
         <div class="tip" style="margin-top:12px" data-nav="#/today"><b>Tip:</b> ${esc(P.tip)} ›</div>
@@ -469,7 +476,7 @@
   const PROVIDERS = { google: { label: 'Google', mono: 'G', service: 'Gmail', color: '#3B6FD8' }, microsoft: { label: 'Microsoft', mono: 'M', service: 'Outlook', color: '#2A7A8C' } };
 
   R.welcome = () => `<div class="page onb">
-      <div class="onb-hero" style="background:${REGION_HERO.japan}"><div class="wordmark light"><span class="wm">Blackbook</span><span class="sub">ADVISOR</span></div>
+      <div class="onb-hero" style="background:${heroBg({ region: 'japan' })}"><div class="wordmark light"><span class="wm">Blackbook</span><span class="sub">ADVISOR</span></div>
         <div class="onb-tag">Know who to call, what to say, and what to send. Every morning.</div></div>
       <div class="pad">
         <div class="serif-h" style="font-size:30px;margin-top:6px">Welcome to Blackbook</div>
@@ -761,6 +768,7 @@
       inp.addEventListener('input', draw); draw();
     },
     'pod-play': () => { ui.playing = !ui.playing; if (ui.playing) toast('Playing Beyond (demo preview)'); render(true); },
+    'scroll-rank': () => { const el = $('#leaderboard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     'np-pick': el => { closeSheet(); ui.builder = { clientId: el.dataset.id, cat: 'Hotels', sel: [] }; go('#/builder/' + el.dataset.id); }
   };
   function captureEdit() { const b = $('#bubble'); if (b && ui.editing) ui.edits[b.dataset.ck] = b.innerText; }

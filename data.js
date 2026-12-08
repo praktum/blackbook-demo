@@ -27,7 +27,11 @@ window.BB_DATA = (function () {
         sales: '$1.84M', salesYoY: '+22% vs 2025', commission: '$176K', commissionYoY: '+18% vs 2025',
         monthly: [120, 135, 194, 168, 160, 190, 148, 124, 172, 201, 228],
         proposalsOut: '7 · $84K', openValue: '$84K', rate: '41%', due: '$12.4K',
-        tip: '9 past clients have not traveled in 12 months. Their drafts are ready in Today.'
+        tip: '9 past clients have not traveled in 12 months. Their drafts are ready in Today.',
+        trips: 64, tripsYoY: '+12 vs 2025', avgTrip: '$28.8K',
+        topLocations: [['Japan', 486000, 14], ['Italy', 402000, 12], ['Caribbean', 268000, 9], ['France', 214000, 7], ['Mexico', 156000, 8]],
+        topClients: [['park', 188000, 3], ['whitman', 142000, 2], ['bennett', 128000, 3], ['chen', 96000, 2], ['laurent', 88000, 1]],
+        rank: 4, rankMove: 'Up 3 since Q3', percentile: 'Top 10%'
       }
     },
     marco: {
@@ -50,9 +54,28 @@ window.BB_DATA = (function () {
         sales: '$1.45M', salesYoY: '+14% vs 2025', commission: '$131K', commissionYoY: '+11% vs 2025',
         monthly: [95, 110, 142, 130, 150, 128, 115, 98, 140, 160, 182],
         proposalsOut: '5 · $61K', openValue: '$61K', rate: '38%', due: '$9.8K',
-        tip: '6 past clients have not traveled in 10 months. Their drafts are ready in Today.'
+        tip: '6 past clients have not traveled in 10 months. Their drafts are ready in Today.',
+        trips: 41, tripsYoY: '+6 vs 2025', avgTrip: '$35.4K',
+        topLocations: [['Italy', 388000, 10], ['Caribbean', 296000, 8], ['Aspen and ski', 244000, 6], ['French Polynesia', 198000, 4], ['Tanzania', 162000, 3]],
+        topClients: [['chen', 164000, 3], ['park', 121000, 2], ['laurent', 112000, 2], ['haddad', 88000, 1], ['okafor', 74000, 1]],
+        rank: 7, rankMove: 'Up 1 since Q3', percentile: 'Top 15%'
       }
     }
+  };
+
+  // Company leaderboard, YTD sales (other advisors are fictional).
+  const leaderboard = {
+    total: 62,
+    rows: [
+      { name: 'Elena Vasquez', office: 'Los Angeles', sales: 2910000, trips: 88 },
+      { name: 'Thomas Reed', office: 'New York', sales: 2460000, trips: 71 },
+      { name: 'Priyanka Shah', office: 'Chicago', sales: 2120000, trips: 69 },
+      { id: 'julia', sales: 1840000, trips: 64 },
+      { name: 'Daniel Okoye', office: 'Miami', sales: 1710000, trips: 58 },
+      { name: 'Hannah Lindqvist', office: 'San Francisco', sales: 1580000, trips: 47 },
+      { id: 'marco', sales: 1450000, trips: 41 },
+      { name: 'Rafael Costa', office: 'New York', sales: 1390000, trips: 44 }
+    ]
   };
 
   /* ---------------- Clients ---------------- */
@@ -595,5 +618,5 @@ window.BB_DATA = (function () {
     { id: 'f10', type: 'Partner offer', author: 'Partnerships team', initial: 'P', when: 'Nov 10', title: 'Top clients: complimentary upgrade at Aman', text: 'For your most loyal clients through March 2027. Blackbook flagged 5 of your clients who fit.', match: 'top', matchLabel: 'Aman top client upgrade' }
   ];
 
-  return { DEMO_DATE, advisors, clients, moments, library, proposals, modules, feed };
+  return { DEMO_DATE, leaderboard, advisors, clients, moments, library, proposals, modules, feed };
 })();

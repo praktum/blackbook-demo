@@ -127,10 +127,11 @@ window.BB_NOTES = {
     ]
   },
   business: {
-    title: 'My business',
-    why: 'Sales, commissions, pipeline, and supplier commissions due, on the advisor\'s phone. Advisors see how they are doing without asking anyone for a report.',
+    title: 'Performance',
+    why: 'Every advisor sees their own numbers on their phone: trips booked, revenue, commission, top destinations, top clients, and where they rank against other advisors. No waiting for a monthly report, and a little healthy competition.',
     points: [
-      'The current month is highlighted in gold.',
+      'Ranking shows where the advisor stands company wide, and how far they moved this quarter.',
+      'Top clients link straight to each client profile.',
       'The tip links back to Today, connecting performance to the next action.'
     ]
   },

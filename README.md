@@ -16,7 +16,7 @@ On a laptop the app shows inside a phone frame, with a **Screen notes** panel on
 5. Tap Send to clients, then Open client view, then Approve this trip.
 6. Show the Proposals tab updated to Approved.
 7. Switch to Marco (presenter controls on the right, or avatar > gear > Settings). Open the same Whitman draft and show the different voice.
-8. Show Learn, Feed (tap "See matched clients"), and My business (tap the avatar).
+8. Show Learn, Feed (tap "See matched clients"), and Performance (tap the avatar): ranking, revenue, top locations, top clients.
 9. Reset the demo.
 
 ## Editing the screen notes
@@ -50,7 +50,7 @@ Then open http://localhost:5199.
 
 ## Deploy
 
-Every push to `main` redeploys GitHub Pages automatically (Settings > Pages, source: main, root).
+Every push to `main` redeploys GitHub Pages automatically (Settings, Pages, source: main, root).
 
 ## Notes
 
